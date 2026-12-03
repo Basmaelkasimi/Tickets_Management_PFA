@@ -27,3 +27,5 @@ services:
 
 volumes:
   postgres_data:
+    external: true
+    name: tickets-data

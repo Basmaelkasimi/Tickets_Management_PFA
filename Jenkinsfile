@@ -1,14 +1,37 @@
 pipeline {
-    agent any
+    agent {
+        label 'python'
+    }
 
     stages {
-        stage('Verification du code') {
+        stage('Verification environnement') {
             steps {
-                echo 'Code source recupere depuis GitHub'
+                sh 'whoami'
+                sh 'hostname'
                 sh 'pwd'
-                sh 'ls -la'
-                sh 'git rev-parse --short HEAD'
+                sh 'python3 --version'
+                sh 'python3 -m pip --version'
+                sh 'git --version'
             }
+        }
+
+        stage('Installation dependances') {
+            steps {
+                sh '''
+                    python3 -m venv .venv
+                    .venv/bin/python -m pip install -r requirements.txt
+                '''
+            }
+        }
+    }
+
+    post {
+        success {
+            echo 'Pipeline execute avec succes'
+        }
+
+        failure {
+            echo 'Echec du pipeline'
         }
     }
 }

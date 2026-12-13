@@ -4,13 +4,10 @@ pipeline {
     }
 
     stages {
+
         stage('Verification environnement') {
             steps {
-                sh 'whoami'
-                sh 'hostname'
-                sh 'pwd'
                 sh 'python3 --version'
-                sh 'python3 -m pip --version'
                 sh 'git --version'
             }
         }
@@ -20,18 +17,33 @@ pipeline {
                 sh '''
                     python3 -m venv .venv
                     .venv/bin/python -m pip install -r requirements.txt
+                    .venv/bin/python -m pip install -r requirements-dev.txt
                 '''
+            }
+        }
+
+        stage('Tests automatises') {
+            steps {
+                sh '''
+                    .venv/bin/python -m pytest tests/ -v --junitxml=reports/pytest.xml
+                '''
+            }
+
+            post {
+                always {
+                    junit 'reports/pytest.xml'
+                }
             }
         }
     }
 
     post {
         success {
-            echo 'Pipeline execute avec succes'
+            echo 'Pipeline CI execute avec succes'
         }
 
         failure {
-            echo 'Echec du pipeline'
+            echo 'Echec du pipeline CI'
         }
     }
 }
